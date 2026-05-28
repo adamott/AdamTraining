@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hawaiian Hills - Care Package Registry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+    <header class="bg-emerald-700 text-white p-6 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-semibold tracking-wide">Hawaiian Hills</h1>
+            <p class="text-sm opacity-90">Sustaining Philanthropic Proposal</p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto mt-8 p-4 grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <!-- Registry Grid -->
+        <section class="md:col-span-2">
+            <h2 class="text-2xl font-bold mb-6 border-b pb-2 text-emerald-800">Green-Light Supplies</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6" id="registry-grid">
+                <!-- Items will be generated here -->
+            </div>
+        </section>
+
+        <!-- Cart / Checkout -->
+        <aside class="bg-white p-6 rounded-lg shadow-lg border border-gray-100 h-fit sticky top-6">
+            <h2 class="text-xl font-bold mb-4 text-emerald-800 border-b pb-2">Your Care Package</h2>
+
+            <div id="cart-items" class="min-h-[100px] mb-4 text-sm text-gray-600">
+                <p id="empty-cart-msg" class="italic">Your cart is empty.</p>
+                <!-- Cart items here -->
+            </div>
+
+            <div class="border-t pt-4">
+                <div class="flex justify-between mb-2">
+                    <span>Subtotal:</span>
+                    <span id="subtotal" class="font-semibold">$0.00</span>
+                </div>
+                <div class="flex justify-between mb-2 text-sm text-gray-500">
+                    <span>Admin/Ops Markup (10%):</span>
+                    <span id="markup">$0.00</span>
+                </div>
+                <div class="flex justify-between mb-6 text-lg font-bold text-emerald-700">
+                    <span>Total:</span>
+                    <span id="total">$0.00</span>
+                </div>
+            </div>
+
+            <h3 class="font-semibold mb-3 text-gray-700">Fund via Deep Link</h3>
+            <div class="space-y-3">
+                <a id="link-venmo" href="#" target="_blank" class="block w-full text-center bg-[#008CFF] hover:bg-blue-600 text-white font-semibold py-2 rounded transition-colors opacity-50 cursor-not-allowed pointer-events-none">
+                    Pay with Venmo
+                </a>
+                <a id="link-cashapp" href="#" target="_blank" class="block w-full text-center bg-[#00D632] hover:bg-green-600 text-white font-semibold py-2 rounded transition-colors opacity-50 cursor-not-allowed pointer-events-none">
+                    Pay with CashApp
+                </a>
+                <a id="link-paypal" href="#" target="_blank" class="block w-full text-center bg-[#003087] hover:bg-blue-800 text-white font-semibold py-2 rounded transition-colors opacity-50 cursor-not-allowed pointer-events-none">
+                    Pay with PayPal
+                </a>
+            </div>
+            <p class="text-xs text-gray-400 mt-4 text-center">Checkout links activate when items are in your cart.</p>
+        </aside>
+
+    </main>
+
+    <script>
+        // Sample registry items
+        const registryItems = [
+            { id: 1, name: "Organic Fertilizer Bags (x5)", price: 45.00, type: "cash", desc: "Essential nutrients for the spring planting season." },
+            { id: 2, name: "Heavy Duty Wheelbarrow", price: 120.00, type: "amazon", url: "https://www.amazon.com/dp/B00002N6AN", desc: "Ships direct to Ooaa Rd via our Amazon Registry." },
+            { id: 3, name: "Irrigation Drip Line (100ft)", price: 35.50, type: "cash", desc: "Water conservation system supplies." },
+            { id: 4, name: "Solar Generator Backup", price: 299.00, type: "amazon", url: "https://www.amazon.com/dp/B08P5YCMH2", desc: "Ships direct to Ooaa Rd via our Amazon Registry." },
+            { id: 5, name: "Community Workshop Tool Set", price: 150.00, type: "cash", desc: "Shared tools for the community center." },
+            { id: 6, name: "Heirloom Seed Bundle", price: 25.00, type: "cash", desc: "Rare and native seeds." }
+        ];
+
+        let cart = [];
+        const markupRate = 0.10;
+        const orgUsername = "HawaiianHills"; // placeholder username
+
+        function renderGrid() {
+            const grid = document.getElementById('registry-grid');
+            grid.innerHTML = '';
+
+            registryItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-lg shadow border border-gray-100 p-5 flex flex-col justify-between';
+
+                let actionButton = '';
+                if (item.type === 'amazon') {
+                    actionButton = `<a href="${item.url}" target="_blank" class="w-full text-center block bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-4 rounded mt-4 transition-colors">Buy on Amazon</a>`;
+                } else {
+                    actionButton = `<button onclick="addToCart(${item.id})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded mt-4 transition-colors">Add to Cart</button>`;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-gray-800 text-lg">${item.name}</h3>
+                            <span class="text-emerald-700 font-semibold">$${item.price.toFixed(2)}</span>
+                        </div>
+                        <p class="text-sm text-gray-600">${item.desc}</p>
+                        <span class="inline-block mt-2 text-xs font-semibold px-2 py-1 rounded ${item.type === 'amazon' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                            ${item.type === 'amazon' ? 'Pathway A (Direct Ship)' : 'Pathway B (Cash-Backed)'}
+                        </span>
+                    </div>
+                    ${actionButton}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function addToCart(id) {
+            const item = registryItems.find(i => i.id === id);
+            if (item) {
+                cart.push(item);
+                renderCart();
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function renderCart() {
+            const cartContainer = document.getElementById('cart-items');
+
+            cartContainer.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartContainer.innerHTML = '<p id="empty-cart-msg" class="italic">Your cart is empty.</p>';
+                updateTotals(0);
+                return;
+            }
+
+            let subtotal = 0;
+            cart.forEach((item, index) => {
+                subtotal += item.price;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <span class="truncate pr-2">${item.name}</span>
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <span>$${item.price.toFixed(2)}</span>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700 font-bold px-1" title="Remove">&times;</button>
+                    </div>
+                `;
+                cartContainer.appendChild(div);
+            });
+
+            updateTotals(subtotal);
+        }
+
+        function updateTotals(subtotal) {
+            const markup = subtotal * markupRate;
+            const total = subtotal + markup;
+
+            document.getElementById('subtotal').innerText = '$' + subtotal.toFixed(2);
+            document.getElementById('markup').innerText = '$' + markup.toFixed(2);
+            document.getElementById('total').innerText = '$' + total.toFixed(2);
+
+            updateLinks(total);
+        }
+
+        function updateLinks(total) {
+            const venmoLink = document.getElementById('link-venmo');
+            const cashappLink = document.getElementById('link-cashapp');
+            const paypalLink = document.getElementById('link-paypal');
+
+            if (total > 0) {
+                const note = encodeURIComponent("Hawaiian Hills Care Package Donation");
+
+                // Enable links
+                [venmoLink, cashappLink, paypalLink].forEach(el => {
+                    el.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                });
+
+                venmoLink.href = `https://venmo.com/?txn=pay&audience=private&recipients=${orgUsername}&amount=${total.toFixed(2)}&note=${note}`;
+                cashappLink.href = `https://cash.app/$${orgUsername}/${total.toFixed(2)}`;
+                paypalLink.href = `https://paypal.me/${orgUsername}/${total.toFixed(2)}`;
+            } else {
+                // Disable links
+                [venmoLink, cashappLink, paypalLink].forEach(el => {
+                    el.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                    el.href = "#";
+                });
+            }
+        }
+
+        // Initialize
+        renderGrid();
+        renderCart();
+    </script>
+</body>
+</html>
